@@ -2,9 +2,11 @@
 
 import { motion } from "framer-motion";
 import { ArrowUp, MessageCircle } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { CHAT } from "@/lib/chat-mode";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -23,9 +25,6 @@ interface Chip {
   label: string;
 }
 
-const GREETING =
-  "Hi, this is Klyro's quick-answer chat. Ask what we build, how pricing works or how to get started. For anything about your own business, book a free call.";
-
 const CHIPS: Chip[] = [
   { id: "services", label: "What do you build?" },
   { id: "pricing",  label: "How much does it cost?" },
@@ -35,7 +34,7 @@ const CHIPS: Chip[] = [
 
 export function AgentChat() {
   const [messages, setMessages] = useState<Message[]>([
-    { id: 0, role: "agent", text: GREETING },
+    { id: 0, role: "agent", text: CHAT.greeting },
   ]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
@@ -155,9 +154,9 @@ export function AgentChat() {
     <section id="assistant" className="relative scroll-mt-28 py-24 md:py-32">
       <div className="container">
         <SectionHeading
-          eyebrow="Quick answers"
+          eyebrow={CHAT.eyebrow}
           title="Questions about Klyro? Just ask"
-          description="Get quick answers on what we build, how pricing works and how to get started. For a plan made for your business, book a free call."
+          description={CHAT.description}
         />
 
         <Reveal delay={0.1} className="mx-auto mt-14 max-w-2xl">
@@ -173,10 +172,10 @@ export function AgentChat() {
                 <MessageCircle className="size-5 text-white" aria-hidden="true" />
               </span>
               <div className="flex-1">
-                <p className="text-sm font-medium text-foreground">Klyro chat</p>
+                <p className="text-sm font-medium text-foreground">{CHAT.name}</p>
                 <p className="flex items-center gap-1.5 text-xs text-muted">
                   <span className="size-1.5 rounded-full bg-green-500" />
-                  Instant answers to common questions
+                  {CHAT.status}
                 </p>
               </div>
             </div>
@@ -186,7 +185,7 @@ export function AgentChat() {
               ref={scrollRef}
               role="log"
               aria-live="polite"
-              aria-label="Klyro chat"
+              aria-label={CHAT.name}
               className="flex h-[340px] flex-col gap-4 overflow-y-auto px-5 py-6"
             >
               {messages.map((message) => (
@@ -250,6 +249,14 @@ export function AgentChat() {
             </a>
             .
           </p>
+          {CHAT.note ? (
+            <p className="mx-auto mt-2 max-w-md text-center text-xs leading-relaxed text-muted-2">
+              {CHAT.note}{" "}
+              <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+                Privacy Policy
+              </Link>
+            </p>
+          ) : null}
         </Reveal>
       </div>
     </section>

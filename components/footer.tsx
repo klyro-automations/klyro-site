@@ -2,12 +2,13 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
+import { CHAT } from "@/lib/chat-mode";
 
 const FOOTER_LINKS = {
   Company: [
     { label: "Services", href: "/#features" },
     { label: "Work", href: "/#proof" },
-    { label: "Ask us", href: "/#assistant" },
+    { label: CHAT.menu, href: "/#assistant" },
   ],
   Resources: [
     { label: "FAQ", href: "/#faq" },

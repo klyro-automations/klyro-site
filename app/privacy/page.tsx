@@ -8,6 +8,12 @@ import {
   Strong,
   TextLink,
 } from "@/components/legal-page";
+import { AI_CHAT, AI_CHAT_SINCE, CHAT } from "@/lib/chat-mode";
+
+// This page is made once, when the site is published. Don't publish "an AI answers the chat" if it can't.
+if (AI_CHAT && process.env.VERCEL_ENV === "production" && !process.env.ANTHROPIC_API_KEY) {
+  throw new Error("The AI chat is switched on in lib/chat-mode.ts, but ANTHROPIC_API_KEY isn't set in Vercel.");
+}
 
 const description =
   "What personal information Klyro Automations collects, why, who else sees it and what you can ask us to do with it.";
@@ -79,13 +85,13 @@ const COMPANIES = [
   },
   {
     name: <TextLink href="https://www.anthropic.com/legal/privacy">Anthropic (Claude)</TextLink>,
-    detail: "AI software that helps us draft emails and organise our work",
+    detail: CHAT.privacy.anthropic,
   },
 ];
 
 const KEPT = [
   { name: "Website request records we can open", detail: "One day at most" },
-  { name: "Chat messages", detail: "Not saved by us" },
+  { name: "Chat messages", detail: CHAT.privacy.kept },
   { name: "Enquiries and bookings that go no further", detail: "12 months after our last contact" },
   { name: "Details of businesses we contacted first", detail: "12 months after our last contact" },
   {
@@ -102,7 +108,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="23 December 2026"
+      updated={AI_CHAT_SINCE ?? "23 December 2026"}
       intro="This page says what personal information Klyro Automations collects, why, who else sees it and what you can ask us to do with it."
     >
       <LegalSection title="Who we are">
@@ -159,12 +165,8 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
-      {/* The day the chat is switched to Claude, this section and the Anthropic and "Chat messages" rows must change. */}
       <LegalSection title="The chat">
-        <p>
-          The chat currently gives ready-written answers. Your messages go to our website’s server so that it can pick
-          one. We don’t save them to a database, and the conversation disappears when you close or refresh the page.
-        </p>
+        <p>{CHAT.privacy.chat}</p>
         <p>
           Your IP address is held in the server’s short-term memory to count messages. It is normally cleared within
           about a day.

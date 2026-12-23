@@ -7,11 +7,12 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { CHAT } from "@/lib/chat-mode";
 
 const NAV_LINKS = [
   { label: "Services", href: "/#features" },
   { label: "Work", href: "/#proof" },
-  { label: "Ask us", href: "/#assistant" },
+  { label: CHAT.menu, href: "/#assistant" },
   { label: "FAQ", href: "/#faq" },
 ];
 
