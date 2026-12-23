@@ -16,3 +16,11 @@ test("a set answer never says it is AI, or offers to work something out itself",
 test("each button gets its own answer", () => {
   assert.equal(new Set(BUTTONS.map(setAnswer)).size, BUTTONS.length);
 });
+
+test("no set answer promises a free website or other free extras", () => {
+  const website = ["do you build websites?", "do I get a free website?", "can you design a landing page", "is a new site included"];
+  for (const question of [...BUTTONS, ...TYPED, ...website]) {
+    assert.doesNotMatch(setAnswer(question), /free (web ?)?site|no extra (charge|cost)|complimentary|we include/i, question);
+  }
+  assert.match(setAnswer("do you build websites?"), /website/i);
+});

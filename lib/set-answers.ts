@@ -14,7 +14,7 @@ export function setAnswer(text: string): string {
     return "It starts with a free 30-minute discovery call where we map your most repetitive tasks. From there we build the highest-impact system first — most core deployments are live within two to three weeks. Hit \"Book a free automation audit\" and we'll take it from there.";
   }
   if (/(website|web design|site|landing page)/.test(q)) {
-    return "Great question — for our automation clients, we include a professionally designed website at no extra charge as part of the engagement. It's our way of making sure the rest of your digital presence matches the systems we build. Book a free discovery call and we can walk through what that looks like.";
+    return "Our main work is automation: answering enquiries, booking appointments and connecting the tools you already use. If you need a website too, bring it up on the free 30-minute call and we'll tell you whether we can help. Anything we agree to build is set out in your written proposal.";
   }
   if (/(property|real estate|lettings|tenant|landlord|estate agent)/.test(q)) {
     return "Property is one of our strongest sectors. We build systems that handle tenant enquiries, automate viewing bookings, qualify leads, and route conversations across WhatsApp, email and web — all integrated with your property management platform. What's taking up most of your team's time right now?";
