@@ -15,7 +15,7 @@ const spaceGrotesk = Space_Grotesk({
   weight: ["500", "600", "700"],
 });
 
-const siteUrl = "https://klyro.ai";
+const siteUrl = "https://klyroautomations.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

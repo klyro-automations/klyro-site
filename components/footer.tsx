@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
-import { GithubIcon, LinkedinIcon, XIcon } from "@/components/ui/social-icons";
 
 const FOOTER_LINKS = {
   Company: [
@@ -15,12 +14,6 @@ const FOOTER_LINKS = {
     { label: "Book a call", href: "#contact" },
   ],
 };
-
-const SOCIALS = [
-  { label: "X (Twitter)", href: "https://twitter.com", icon: XIcon },
-  { label: "LinkedIn", href: "https://linkedin.com", icon: LinkedinIcon },
-  { label: "GitHub", href: "https://github.com", icon: GithubIcon },
-];
 
 export function Footer() {
   return (
@@ -55,20 +48,6 @@ export function Footer() {
               Klyro designs and deploys custom AI agents that run your
               business operations around the clock.
             </p>
-            <div className="mt-6 flex items-center gap-3">
-              {SOCIALS.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  aria-label={social.label}
-                  className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-border-strong text-muted transition-colors duration-200 hover:border-accent hover:text-accent"
-                >
-                  <social.icon className="size-4" aria-hidden="true" />
-                </a>
-              ))}
-            </div>
           </div>
 
           {Object.entries(FOOTER_LINKS).map(([heading, links]) => (
