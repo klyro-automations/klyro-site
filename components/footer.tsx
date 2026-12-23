@@ -5,13 +5,13 @@ import { Reveal } from "@/components/ui/reveal";
 
 const FOOTER_LINKS = {
   Company: [
-    { label: "Services", href: "#features" },
-    { label: "Work", href: "#proof" },
-    { label: "Ask AI", href: "#assistant" },
+    { label: "Services", href: "/#features" },
+    { label: "Work", href: "/#proof" },
+    { label: "Ask AI", href: "/#assistant" },
   ],
   Resources: [
-    { label: "FAQ", href: "#faq" },
-    { label: "Book a call", href: "#contact" },
+    { label: "FAQ", href: "/#faq" },
+    { label: "Book a call", href: "/#contact" },
   ],
 };
 
@@ -75,13 +75,13 @@ export function Footer() {
           </p>
           <div className="flex items-center gap-6">
             <Link
-              href="#"
+              href="/privacy"
               className="text-xs text-muted-2 transition-colors hover:text-muted"
             >
               Privacy Policy
             </Link>
             <Link
-              href="#"
+              href="/terms"
               className="text-xs text-muted-2 transition-colors hover:text-muted"
             >
               Terms of Service

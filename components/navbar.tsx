@@ -2,16 +2,17 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { label: "Services", href: "#features" },
-  { label: "Work", href: "#proof" },
-  { label: "Ask AI", href: "#assistant" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Services", href: "/#features" },
+  { label: "Work", href: "/#proof" },
+  { label: "Ask AI", href: "/#assistant" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 export function Navbar() {
@@ -42,24 +43,24 @@ export function Navbar() {
             : "border-transparent bg-surface/40 backdrop-blur-md"
         )}
       >
-        <a href="#top" aria-label="Klyro home">
+        <Link href="/#top" aria-label="Klyro home">
           <Logo />
-        </a>
+        </Link>
 
         <nav className="hidden items-center gap-8 md:flex">
           {NAV_LINKS.map((link) => (
-            <a
+            <Link
               key={link.href}
               href={link.href}
               className="text-sm font-medium text-muted transition-colors duration-200 hover:text-foreground"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         <div className="hidden md:block">
-          <Button href="#contact" size="sm">
+          <Button href="/#contact" size="sm">
             Book a call
           </Button>
         </div>
@@ -85,17 +86,17 @@ export function Navbar() {
             className="mx-auto mt-2 flex max-w-5xl flex-col gap-1 rounded-3xl border border-border-strong bg-surface/95 p-4 backdrop-blur-lg md:hidden"
           >
             {NAV_LINKS.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
                 className="rounded-xl px-3 py-3 text-base font-medium text-foreground transition-colors hover:bg-surface-2"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
             <div className="mt-2 px-3">
-              <Button href="#contact" className="w-full" onClick={() => setOpen(false)}>
+              <Button href="/#contact" className="w-full" onClick={() => setOpen(false)}>
                 Book a call
               </Button>
             </div>
