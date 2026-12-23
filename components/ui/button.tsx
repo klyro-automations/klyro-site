@@ -27,33 +27,16 @@ const buttonStyles = cva(
   }
 );
 
-interface ButtonProps
-  extends ComponentPropsWithoutRef<"button">,
-    VariantProps<typeof buttonStyles> {
-  href?: string;
-}
+type ButtonProps = VariantProps<typeof buttonStyles> &
+  (
+    | ({ href: string } & Omit<ComponentPropsWithoutRef<typeof Link>, "href">)
+    | ({ href?: undefined } & ComponentPropsWithoutRef<"button">)
+  );
 
-export function Button({
-  className,
-  variant,
-  size,
-  href,
-  children,
-  ...props
-}: ButtonProps) {
+/** A link when it has an href, otherwise a button. Either way it keeps everything else it is given, such as onClick. */
+export function Button({ className, variant, size, ...props }: ButtonProps) {
   const classes = cn(buttonStyles({ variant, size }), className);
 
-  if (href) {
-    return (
-      <Link href={href} className={classes}>
-        {children}
-      </Link>
-    );
-  }
-
-  return (
-    <button className={classes} {...props}>
-      {children}
-    </button>
-  );
+  if (props.href !== undefined) return <Link {...props} className={classes} />;
+  return <button {...props} className={classes} />;
 }

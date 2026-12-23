@@ -21,7 +21,7 @@ export function Footer() {
       <div className="container">
         <Reveal
           id="contact"
-          className="relative overflow-hidden rounded-3xl border border-border-strong bg-surface px-8 py-14 text-center sm:px-16"
+          className="relative scroll-mt-28 overflow-hidden rounded-3xl border border-border-strong bg-surface px-8 py-14 text-center sm:px-16"
         >
           <div className="pointer-events-none absolute left-1/2 top-0 h-64 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/25 blur-[100px]" />
           <h2 className="relative font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
