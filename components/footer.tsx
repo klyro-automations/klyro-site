@@ -40,7 +40,7 @@ export function Footer() {
           </p>
           <div className="relative mt-8 flex justify-center">
             <Button
-              href="mailto:hello@klyro.ai"
+              href="https://calendly.com/alenantony11a/30min"
               size="lg"
             >
               Book a free automation audit

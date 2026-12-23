@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
+import { fromOurSite } from "@/lib/origin";
 import { checkRateLimit, clientIdentifier } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -17,7 +18,7 @@ const MAX_HISTORY_CHARS = 4000;
 const SYSTEM = `You are Klyro's AI assistant on the Klyro Automations website. You help prospective clients understand what Klyro does and guide them toward booking a free discovery call.
 
 ABOUT KLYRO:
-Klyro Automations is a specialist AI systems architecture practice based in London. We engineer deterministic, multi-agent operating systems that sit inside a business and run its repeatable work without supervision. We combine large language model design with production-grade backend engineering — a system needs both to be dependable, not just a demo.
+Klyro Automations is a specialist AI systems architecture practice based in London. We engineer deterministic, multi-agent operating systems that sit inside a business and run its repeatable work, with people approving anything that matters. We combine large language model design with production-grade backend engineering — a system needs both to be dependable, not just a demo.
 
 WHAT WE BUILD (4 core systems):
 1. Omnichannel Conversion Fleet — a single AI engine governs web chat, WhatsApp and email simultaneously. Reads enquiries, classifies intent, checks your knowledge base, replies accurately within seconds, and routes to booking, qualification or human handover. Build time: 2–3 weeks.
@@ -49,7 +50,7 @@ KEY FAQ ANSWERS:
 - Integration: Works with almost any system that has an API or webhook. If something has no integration surface, we say so during discovery, not after payment.
 - Hallucination: Agents are constrained to the client's knowledge base, forced through deterministic routing, and stress-tested before launch.
 - Ownership: Client owns outputs, workflows and data. Perpetual licence on final payment. If they leave the retainer, architecture is packaged and handed over.
-- Data: UK GDPR compliant, Data Protection Act 2018. Secure OAuth, data minimisation, never used for model training.
+- Data: designed for UK GDPR and the Data Protection Act 2018, with a data processing agreement for every client. Secure OAuth, data minimisation, never used for model training.
 - International: London-based, contract under English law, but systems are cloud-hosted and we deploy internationally.
 
 YOUR JOB:
@@ -77,7 +78,7 @@ function cannedReply(text: string): string {
     return "Investment depends entirely on your scope — the number of channels, integration complexity, and the logic your agents need to handle. We structure it as a build fee plus a monthly infrastructure retainer. The best way to get a precise figure is a free 30-minute discovery call — hit \"Book a free automation audit\" and we'll map it out.";
   }
   if (/(what do you|what does klyro|service|offer|capab|what can you)/.test(q)) {
-    return "We engineer AI systems that run your repeatable work without supervision — omnichannel communication fleets across WhatsApp, email and web, autonomous scheduling, zero-touch client onboarding, and custom backend infrastructure. Everything integrates with your existing tools. What's the biggest time-drain in your business right now?";
+    return "We build AI systems that run your repeatable work, with a person approving anything that matters — omnichannel communication fleets across WhatsApp, email and web, autonomous scheduling, zero-touch client onboarding, and custom backend infrastructure. Everything integrates with your existing tools. What's the biggest time-drain in your business right now?";
   }
   if (/(start|begin|get going|onboard|next step|how do we|process|how does it work)/.test(q)) {
     return "It starts with a free 30-minute discovery call where we map your most repetitive tasks. From there we build the highest-impact system first — most core deployments are live within two to three weeks. Hit \"Book a free automation audit\" and we'll take it from there.";
@@ -125,17 +126,8 @@ function asText(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
-/** Rejects cross-origin POSTs. Trivially spoofed, but it stops drive-by scripts. */
-function originAllowed(req: NextRequest): boolean {
-  const site = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!site) return true; // not configured (local dev) — don't block
-  const origin = req.headers.get("origin") ?? req.headers.get("referer");
-  if (!origin) return true; // same-origin fetches may omit both
-  return origin.startsWith(site);
-}
-
 export async function POST(req: NextRequest) {
-  if (!originAllowed(req)) {
+  if (!fromOurSite(req.headers)) {
     return textResponse("Forbidden", 403);
   }
 
@@ -178,6 +170,10 @@ export async function POST(req: NextRequest) {
   }
 
   const rate = await checkRateLimit(clientIdentifier(req));
+  if (rate.why === "total") {
+    // Everyone's share for now is used up. The set answers are free, so the visitor still gets one.
+    return textResponse(cannedReply(latestText));
+  }
   if (!rate.ok) {
     return textResponse(
       "You're sending messages a bit quickly — give me a moment. In the meantime, the fastest way to get specifics is the free automation audit call: hit \"Book a call\" at the top.",

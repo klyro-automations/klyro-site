@@ -32,20 +32,18 @@ export function CountUp({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const reduced = useReducedMotion();
-  const [display, setDisplay] = useState(reduced ? value : 0);
+  const [counted, setCounted] = useState(0);
+  const display = reduced ? value : counted;
 
   useEffect(() => {
-    if (!inView || reduced) {
-      if (reduced) setDisplay(value);
-      return;
-    }
+    if (!inView || reduced) return;
 
     let raf = 0;
     const start = performance.now();
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / durationMs);
-      setDisplay(value * easeOutCubic(t));
+      setCounted(value * easeOutCubic(t));
       if (t < 1) raf = requestAnimationFrame(tick);
     };
 
