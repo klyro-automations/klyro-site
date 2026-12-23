@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowUp, Bot } from "lucide-react";
+import { ArrowUp, MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -24,12 +24,12 @@ interface Chip {
 }
 
 const GREETING =
-  "Hi — I'm Klyro's automation agent. Ask me what we build, what it costs, or tell me about your business and I'll show you where AI can save you the most time.";
+  "Hi, this is Klyro's quick-answer chat. Ask what we build, how pricing works or how to get started. For anything about your own business, book a free call.";
 
 const CHIPS: Chip[] = [
   { id: "services", label: "What do you build?" },
   { id: "pricing",  label: "How much does it cost?" },
-  { id: "analyze",  label: "Analyze my business" },
+  { id: "tasks",    label: "Which tasks can be automated?" },
   { id: "start",    label: "How do we get started?" },
 ];
 
@@ -155,9 +155,9 @@ export function AgentChat() {
     <section id="assistant" className="relative scroll-mt-28 py-24 md:py-32">
       <div className="container">
         <SectionHeading
-          eyebrow="AI concierge"
-          title="Pricing, plans & a game plan — just ask"
-          description="Skip the pricing table. Chat with Klyro's automation agent to see what we build, what it costs, and exactly where AI fits your business."
+          eyebrow="Quick answers"
+          title="Questions about Klyro? Just ask"
+          description="Get quick answers on what we build, how pricing works and how to get started. For a plan made for your business, book a free call."
         />
 
         <Reveal delay={0.1} className="mx-auto mt-14 max-w-2xl">
@@ -170,13 +170,13 @@ export function AgentChat() {
             {/* header */}
             <div className="flex items-center gap-3 border-b border-border px-5 py-4">
               <span className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-accent to-accent-light">
-                <Bot className="size-5 text-white" aria-hidden="true" />
+                <MessageCircle className="size-5 text-white" aria-hidden="true" />
               </span>
               <div className="flex-1">
-                <p className="text-sm font-medium text-foreground">Klyro Agent</p>
+                <p className="text-sm font-medium text-foreground">Klyro chat</p>
                 <p className="flex items-center gap-1.5 text-xs text-muted">
                   <span className="size-1.5 rounded-full bg-green-500" />
-                  Online · replies instantly
+                  Instant answers to common questions
                 </p>
               </div>
             </div>
@@ -186,7 +186,7 @@ export function AgentChat() {
               ref={scrollRef}
               role="log"
               aria-live="polite"
-              aria-label="Chat with Klyro Agent"
+              aria-label="Klyro chat"
               className="flex h-[340px] flex-col gap-4 overflow-y-auto px-5 py-6"
             >
               {messages.map((message) => (
@@ -218,13 +218,13 @@ export function AgentChat() {
               className="flex items-center gap-2 border-t border-border p-3"
             >
               <label htmlFor="agent-input" className="sr-only">
-                Message Klyro Agent
+                Ask Klyro a question
               </label>
               <input
                 id="agent-input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about services, pricing, or your business…"
+                placeholder="Ask about services, pricing or getting started…"
                 autoComplete="off"
                 className="flex-1 bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-2 focus:outline-none"
               />
@@ -267,7 +267,7 @@ function Message({ role, text }: { role: Role; text: string }) {
     >
       {isAgent ? (
         <span className="grid size-7 shrink-0 place-items-center rounded-full border border-border bg-surface-2">
-          <Bot className="size-3.5 text-accent" aria-hidden="true" />
+          <MessageCircle className="size-3.5 text-accent" aria-hidden="true" />
         </span>
       ) : null}
       <div
@@ -288,7 +288,7 @@ function TypingBubble() {
   return (
     <div className="flex items-end gap-2.5 self-start">
       <span className="grid size-7 shrink-0 place-items-center rounded-full border border-border bg-surface-2">
-        <Bot className="size-3.5 text-accent" aria-hidden="true" />
+        <MessageCircle className="size-3.5 text-accent" aria-hidden="true" />
       </span>
       <div className="flex items-center gap-1 rounded-2xl rounded-tl-sm bg-surface-2 px-4 py-3">
         {[0, 1, 2].map((i) => (

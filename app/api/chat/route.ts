@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
 import { fromOurSite } from "@/lib/origin";
 import { checkRateLimit, clientIdentifier } from "@/lib/rate-limit";
+import { setAnswer } from "@/lib/set-answers";
 
 export const runtime = "nodejs";
 
@@ -72,41 +73,6 @@ interface InMsg {
   text?: unknown;
 }
 
-function cannedReply(text: string): string {
-  const q = text.toLowerCase();
-  if (/(price|cost|pricing|how much|budget|charge|fee|invest)/.test(q)) {
-    return "Investment depends entirely on your scope — the number of channels, integration complexity, and the logic your agents need to handle. We structure it as a build fee plus a monthly infrastructure retainer. The best way to get a precise figure is a free 30-minute discovery call — hit \"Book a free automation audit\" and we'll map it out.";
-  }
-  if (/(what do you|what does klyro|service|offer|capab|what can you)/.test(q)) {
-    return "We build AI systems that run your repeatable work, with a person approving anything that matters — omnichannel communication fleets across WhatsApp, email and web, autonomous scheduling, zero-touch client onboarding, and custom backend infrastructure. Everything integrates with your existing tools. What's the biggest time-drain in your business right now?";
-  }
-  if (/(start|begin|get going|onboard|next step|how do we|process|how does it work)/.test(q)) {
-    return "It starts with a free 30-minute discovery call where we map your most repetitive tasks. From there we build the highest-impact system first — most core deployments are live within two to three weeks. Hit \"Book a free automation audit\" and we'll take it from there.";
-  }
-  if (/(website|web design|site|landing page)/.test(q)) {
-    return "Great question — for our automation clients, we include a professionally designed website at no extra charge as part of the engagement. It's our way of making sure the rest of your digital presence matches the systems we build. Book a free discovery call and we can walk through what that looks like.";
-  }
-  if (/(property|real estate|lettings|tenant|landlord|estate agent)/.test(q)) {
-    return "Property is one of our strongest sectors. We build systems that handle tenant enquiries, automate viewing bookings, qualify leads, and route conversations across WhatsApp, email and web — all integrated with your property management platform. What's taking up most of your team's time right now?";
-  }
-  if (/(integrate|crm|software|connect|api|tool|platform)/.test(q)) {
-    return "In almost all cases, yes. Connecting disparate systems is our core discipline. If your CRM, property management platform or database exposes an API or webhook, we can bridge it. If something has no integration surface, we'll tell you during discovery rather than after you've paid.";
-  }
-  if (/(hallucin|wrong|mistake|accurate|trust|reliable|safe)/.test(q)) {
-    return "We engineer against it rather than hope against it. Our agents are constrained to your own knowledge base, forced through deterministic routing, and stress-tested before launch specifically to provoke failure. The architecture is designed to contain and escalate, never to improvise.";
-  }
-  if (/(own|ownership|data|leave|cancel|exit)/.test(q)) {
-    return "You own the outputs, the workflows and your data at all times. On final payment you receive a perpetual licence. If you later leave the retainer, we package the architecture and hand it over so you can host it internally or appoint another provider.";
-  }
-  if (/(how long|timeline|time|weeks|days|fast|quick)/.test(q)) {
-    return "Most core systems are deployed within two to three weeks. Complex multi-agent ecosystems requiring bespoke database architecture typically take four to six weeks. A precise, committed timeline is issued in your proposal following the discovery call.";
-  }
-  if (/(analy|my business|help me|save|workflow|automate)/.test(q)) {
-    return "Happy to help — what's the one task your team spends the most time on each week? Once I know that, I can suggest a concrete automation. Or book a free discovery call and we'll map it all out with you.";
-  }
-  return "I'm Klyro's AI assistant. We engineer AI systems that run your business's repeatable work — from omnichannel communication to autonomous scheduling to custom cloud infrastructure. Tell me about your business and I'll suggest where automation fits, or book a free discovery call and we'll map it out together.";
-}
-
 const NO_INDEX = { "X-Robots-Tag": "noindex" } as const;
 
 /** Plain-text response the client reads with the same streaming reader. */
@@ -166,13 +132,13 @@ export async function POST(req: NextRequest) {
   const latestText = typeof latest === "string" ? latest : "";
 
   if (!messages.length) {
-    return textResponse(cannedReply(latestText));
+    return textResponse(setAnswer(latestText));
   }
 
   const rate = await checkRateLimit(clientIdentifier(req));
   if (rate.why === "total") {
     // Everyone's share for now is used up. The set answers are free, so the visitor still gets one.
-    return textResponse(cannedReply(latestText));
+    return textResponse(setAnswer(latestText));
   }
   if (!rate.ok) {
     return textResponse(
@@ -183,7 +149,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (!process.env.ANTHROPIC_API_KEY) {
-    return textResponse(cannedReply(latestText));
+    return textResponse(setAnswer(latestText));
   }
 
   try {
@@ -211,13 +177,13 @@ export async function POST(req: NextRequest) {
             }
           }
           if (!sentAnything) {
-            controller.enqueue(encoder.encode(cannedReply(latestText)));
+            controller.enqueue(encoder.encode(setAnswer(latestText)));
           }
         } catch (err) {
           console.error("Klyro chat stream error:", err);
           // Mid-stream failure: only safe to fall back if nothing was sent yet.
           if (!sentAnything) {
-            controller.enqueue(encoder.encode(cannedReply(latestText)));
+            controller.enqueue(encoder.encode(setAnswer(latestText)));
           }
         } finally {
           controller.close();
@@ -238,6 +204,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error("Klyro chat error:", err);
-    return textResponse(cannedReply(latestText));
+    return textResponse(setAnswer(latestText));
   }
 }

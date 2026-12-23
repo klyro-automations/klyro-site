@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const NAV_LINKS = [
   { label: "Services", href: "/#features" },
   { label: "Work", href: "/#proof" },
-  { label: "Ask AI", href: "/#assistant" },
+  { label: "Ask us", href: "/#assistant" },
   { label: "FAQ", href: "/#faq" },
 ];
 

@@ -7,7 +7,7 @@ const FOOTER_LINKS = {
   Company: [
     { label: "Services", href: "/#features" },
     { label: "Work", href: "/#proof" },
-    { label: "Ask AI", href: "/#assistant" },
+    { label: "Ask us", href: "/#assistant" },
   ],
   Resources: [
     { label: "FAQ", href: "/#faq" },
