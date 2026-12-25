@@ -8,7 +8,7 @@ import {
   Strong,
   TextLink,
 } from "@/components/legal-page";
-import { AI_CHAT, AI_CHAT_SINCE, CHAT } from "@/lib/chat-mode";
+import { AI_CHAT, CHAT } from "@/lib/chat-mode";
 
 // This page is made once, when the site is published. Don't publish "an AI answers the chat" if it can't.
 if (AI_CHAT && process.env.VERCEL_ENV === "production" && !process.env.ANTHROPIC_API_KEY) {
@@ -33,9 +33,9 @@ const COLLECTED = [
     reason: "Legitimate interests: running a secure website.",
   },
   {
-    when: "You use the chat",
+    when: "You use the chat or the demo page",
     what: "What you type, and your IP address.",
-    why: "To answer you, and to limit how many messages one visitor can send.",
+    why: "To answer you, and to limit how much one visitor can use them.",
     reason: "Legitimate interests: answering questions and preventing abuse.",
   },
   {
@@ -69,7 +69,7 @@ const COLLECTED = [
 const COMPANIES = [
   {
     name: <TextLink href="https://vercel.com/legal/privacy-policy">Vercel</TextLink>,
-    detail: "Hosts this website and the chat",
+    detail: "Hosts this website, the chat and the demo page",
   },
   {
     name: <TextLink href="https://calendly.com/legal/privacy-notice">Calendly</TextLink>,
@@ -91,7 +91,7 @@ const COMPANIES = [
 
 const KEPT = [
   { name: "Website request records we can open", detail: "One day at most" },
-  { name: "Chat messages", detail: CHAT.privacy.kept },
+  { name: "What you type in the chat or the demo page", detail: CHAT.privacy.kept },
   { name: "Enquiries and bookings that go no further", detail: "12 months after our last contact" },
   { name: "Details of businesses we contacted first", detail: "12 months after our last contact" },
   {
@@ -108,7 +108,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated={AI_CHAT_SINCE ?? "23 December 2026"}
+      updated="25 December 2026"
       intro="This page says what personal information Klyro Automations collects, why, who else sees it and what you can ask us to do with it."
     >
       <LegalSection title="Who we are">
@@ -149,7 +149,7 @@ export default function PrivacyPage() {
           call.
         </p>
         <p>
-          Please don’t put sensitive information, passwords or bank details in the chat or the booking form.
+          Please don’t put sensitive information, passwords or bank details in the chat, the demo page or the booking form.
         </p>
       </LegalSection>
 
@@ -165,8 +165,9 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="The chat">
+      <LegalSection title="The chat and the demo page">
         <p>{CHAT.privacy.chat}</p>
+        <p>{CHAT.privacy.demo}</p>
         <p>
           Your IP address is held in the server’s short-term memory to count messages. It is normally cleared within
           about a day.

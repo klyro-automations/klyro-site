@@ -14,7 +14,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of Service"
-      updated="23 December 2026"
+      updated="25 December 2026"
       intro="These terms cover your use of klyroautomations.com, including the chat. By using the site you agree to them. If you don’t agree, please don’t use it."
     >
       <LegalSection title="Who we are">
@@ -48,11 +48,12 @@ export default function TermsPage() {
         </LegalList>
       </LegalSection>
 
-      <LegalSection title="The chat">
+      <LegalSection title="The chat and the demo page">
         <p>
-          The chat gives automatic answers. They can be wrong, incomplete or out of date, so please check anything
-          important with us before you rely on it. The chat can’t agree a price, a date or a contract for us.
+          The chat and the demo page give automatic answers. They can be wrong, incomplete or out of date, so please check anything
+          important with us before you rely on it. They can’t agree a price, a date or a contract for us.
         </p>
+        <p>The lettings agency, homes and people on the demo page are made up, and no email is sent from it.</p>
         <p>
           Please don’t type in passwords, bank details, sensitive information or other people’s personal details.
         </p>
@@ -63,8 +64,8 @@ export default function TermsPage() {
         <LegalList>
           <li>break the law, or use the site to harm or deceive anyone;</li>
           <li>try to get into parts of the site, server or accounts that aren’t open to you;</li>
-          <li>overload the site or the chat, or use automated tools to send it messages;</li>
-          <li>try to make the chat produce harmful or abusive content;</li>
+          <li>overload the site, the chat or the demo page, or use automated tools to send them messages;</li>
+          <li>try to make the chat or the demo page produce harmful or abusive content;</li>
           <li>upload or send viruses or other harmful code.</li>
         </LegalList>
         <p>We may limit or block anyone who does.</p>

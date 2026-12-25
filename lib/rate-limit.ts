@@ -13,9 +13,13 @@ interface Limits {
   minute: number;
   day: number;
 }
-const VISITOR: Limits = { minute: 8, day: 40 };
-// Everyone together, so that many visitors (or one person with many addresses) can't run up the Claude bill.
-const TOTAL: Limits = { minute: 30, day: 300 };
+/** The chat and the lettings demo are counted apart, so one can't use up the other's share. */
+export type Counter = "chat" | "demo";
+// "total" is everyone together, so that many visitors (or one person with many addresses) can't run up the Claude bill.
+const LIMITS: Record<Counter, { visitor: Limits; total: Limits }> = {
+  chat: { visitor: { minute: 8, day: 40 }, total: { minute: 30, day: 300 } },
+  demo: { visitor: { minute: 6, day: 60 }, total: { minute: 20, day: 200 } },
+};
 const MINUTE = 60_000;
 const DAY = 86_400_000;
 
@@ -29,7 +33,10 @@ const upstash = hasUpstash
         new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(limits.minute, "60 s"), prefix: `klyro:${name}:minute`, analytics: false }),
         new Ratelimit({ redis, limiter: Ratelimit.fixedWindow(limits.day, "86400 s"), prefix: `klyro:${name}:day`, analytics: false }),
       ];
-      return { visitor: pair("visitor", VISITOR), total: pair("total", TOTAL) };
+      return {
+        chat: { visitor: pair("visitor", LIMITS.chat.visitor), total: pair("total", LIMITS.chat.total) },
+        demo: { visitor: pair("demo-visitor", LIMITS.demo.visitor), total: pair("demo-total", LIMITS.demo.total) },
+      };
     })()
   : null;
 
@@ -41,13 +48,13 @@ interface Bucket {
   dayCount: number;
   dayStart: number;
 }
-const visitors = new Map<string, Bucket>();
-let everyone: Bucket | null = null;
+const freshMemory = () => ({ visitors: new Map<string, Bucket>(), everyone: null as Bucket | null });
+const memory = { chat: freshMemory(), demo: freshMemory() };
 
 /** For tests: forget every count. */
 export function resetMemory() {
-  visitors.clear();
-  everyone = null;
+  memory.chat = freshMemory();
+  memory.demo = freshMemory();
 }
 
 /** The bucket as it stands now, with what has expired taken out. */
@@ -63,34 +70,35 @@ function wait(b: Bucket, limits: Limits, now: number): number {
   return 0;
 }
 
-function memoryLimit(key: string): RateLimitResult {
+function memoryLimit(key: string, counter: Counter): RateLimitResult {
   const now = Date.now();
-  const visitor = current(visitors.get(key), now);
-  const total = current(everyone, now);
-  const visitorWait = wait(visitor, VISITOR, now);
+  const counts = memory[counter];
+  const visitor = current(counts.visitors.get(key), now);
+  const total = current(counts.everyone, now);
+  const visitorWait = wait(visitor, LIMITS[counter].visitor, now);
   if (visitorWait) return { ok: false, why: "visitor", retryAfter: visitorWait };
-  const totalWait = wait(total, TOTAL, now);
+  const totalWait = wait(total, LIMITS[counter].total, now);
   if (totalWait) return { ok: false, why: "total", retryAfter: totalWait };
 
   // Only answered messages are counted, so this list can't grow past the total for a day.
-  visitors.forEach((b, k) => {
-    if (now - b.dayStart >= DAY) visitors.delete(k);
+  counts.visitors.forEach((b, k) => {
+    if (now - b.dayStart >= DAY) counts.visitors.delete(k);
   });
   for (const b of [visitor, total]) {
     b.hits.push(now);
     b.dayCount += 1;
   }
-  visitors.set(key, visitor);
-  everyone = total;
+  counts.visitors.set(key, visitor);
+  counts.everyone = total;
   return { ok: true, retryAfter: 0 };
 }
 
-export async function checkRateLimit(identifier: string): Promise<RateLimitResult> {
-  if (!upstash) return memoryLimit(identifier);
+export async function checkRateLimit(identifier: string, counter: Counter = "chat"): Promise<RateLimitResult> {
+  if (!upstash) return memoryLimit(identifier, counter);
 
   try {
     for (const [why, key] of [["visitor", identifier], ["total", "all"]] as const) {
-      const results = await Promise.all(upstash[why].map((limiter) => limiter.limit(key)));
+      const results = await Promise.all(upstash[counter][why].map((limiter) => limiter.limit(key)));
       const refused = results.find((r) => !r.success);
       if (refused) return { ok: false, why, retryAfter: Math.max(1, Math.ceil((refused.reset - Date.now()) / 1000)) };
     }
@@ -98,7 +106,7 @@ export async function checkRateLimit(identifier: string): Promise<RateLimitResul
   } catch (err) {
     // Never let the limiter take the endpoint down.
     console.error("Rate limit backend error, falling back to memory:", err);
-    return memoryLimit(identifier);
+    return memoryLimit(identifier, counter);
   }
 }
 
